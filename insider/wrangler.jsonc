@@ -1,0 +1,17 @@
+{
+  // Insider site: every challenge in full, behind the magic-word gate in worker.js.
+  // Deploy with npm run deploy:insider (builds dist/ first).
+  "name": "sketchbook26-insider",
+  "main": "./worker.js",
+  "compatibility_date": "2026-09-23",
+  "routes": [{ "pattern": "insider.sketchbook26.leitothemax.com", "custom_domain": true }],
+  // No public *.workers.dev address: the custom domain is the only way in.
+  "workers_dev": false,
+  "preview_urls": false,
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "html_handling": "auto-trailing-slash",
+    "run_worker_first": true
+  }
+}

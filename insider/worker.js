@@ -1,12 +1,13 @@
-// Magic-word gate for the Insider site (Cloudflare Pages Function).
+// Magic-word gate for the Insider site (Cloudflare Worker with static assets,
+// the same setup as maxphotos.leitothemax.com).
 //
-// Every request runs through here before any file is served. Without the
+// Every request runs through here before any file is served (run_worker_first). Without the
 // cookie you get the "Say the magic word" page and nothing else. The right
 // word sets a cookie for a year.
 //
 // The word lives only in Cloudflare, as the MAGIC_WORD secret of the Pages
 // project (never in this repo, which is public):
-//   npx wrangler pages secret put MAGIC_WORD --project-name sketchbook26-insider
+//   cd insider && npx wrangler secret put MAGIC_WORD
 // The cookie holds a hash of the word, so changing the secret signs everyone
 // out. If MAGIC_WORD isn't set, nobody gets in.
 
@@ -82,7 +83,7 @@ function gate(back, wrong) {
   });
 }
 
-export async function onRequest({ request, env, next }) {
+async function handle(request, env) {
   const url = new URL(request.url);
   const expected = env.MAGIC_WORD ? await tokenFor(env.MAGIC_WORD) : null;
 
@@ -104,7 +105,7 @@ export async function onRequest({ request, env, next }) {
   }
 
   if (expected && readCookie(request, COOKIE) === expected) {
-    const res = await next();
+    const res = await env.ASSETS.fetch(request);
     const out = new Response(res.body, res);
     out.headers.set('X-Robots-Tag', 'noindex, nofollow');
     return out;
@@ -112,3 +113,5 @@ export async function onRequest({ request, env, next }) {
 
   return gate(url.pathname + url.search, false);
 }
+
+export default { fetch: handle };

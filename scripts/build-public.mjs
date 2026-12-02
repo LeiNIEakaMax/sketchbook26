@@ -16,7 +16,7 @@
 //
 // --insider builds the Insider site into insider/dist/ instead: every challenge
 // in full, released or not, from whatever is in the working tree right now.
-// It sits behind the magic-word gate (insider/functions/_middleware.js) and is
+// It sits behind the magic-word gate (insider/worker.js) and is
 // deployed with npm run deploy:insider.
 //
 // Either way, fonts/local/ folders (license-restricted fonts) are never copied.

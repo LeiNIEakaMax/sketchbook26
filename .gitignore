@@ -4,3 +4,4 @@ _site/
 insider/dist/
 .wrangler/
 insider/.wrangler/
+.dev.vars
