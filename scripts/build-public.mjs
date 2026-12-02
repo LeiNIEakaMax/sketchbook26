@@ -13,27 +13,39 @@
 //
 // The local server (npm run serve) serves the repo as is, so everything shows
 // in full there. To release a challenge: set `released: true` and merge to main.
+//
+// --insider builds the Insider site into insider/dist/ instead: every challenge
+// in full, released or not, from whatever is in the working tree right now.
+// It sits behind the magic-word gate (insider/functions/_middleware.js) and is
+// deployed with npm run deploy:insider.
+//
+// Either way, fonts/local/ folders (license-restricted fonts) are never copied.
 import { cp, mkdir, readFile, readdir, rm, stat, writeFile } from 'node:fs/promises';
 import { dirname, join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const out = join(root, '_site');
+const insider = process.argv.includes('--insider');
+const out = insider ? join(root, 'insider', 'dist') : join(root, '_site');
 
 // Top-level files and folders that make up the site. Anything else (scripts/,
 // templates/, README, package.json, .github/) stays out of the public build.
-const SITE = ['index.html', 'challenges.json', 'CNAME', 'assets', 'notes', 'challenges'];
+// The Insider site has its own domain, so it leaves out CNAME.
+const SITE = ['index.html', 'challenges.json', 'assets', 'notes', 'challenges'].concat(insider ? [] : ['CNAME']);
 // Challenge folders that aren't in challenges.json but should stay reachable.
 const KEEP = ['01-color-and-food']; // redirect from 02's old address
 
 const list = JSON.parse(await readFile(join(root, 'challenges.json'), 'utf8'));
-const unreleased = list.filter((c) => c.released !== true);
-const released = new Set(list.filter((c) => c.released === true).map((c) => c.slug));
+const isOut = (c) => insider || c.released === true; // goes out in full
+const unreleased = list.filter((c) => !isOut(c));
+const released = new Set(list.filter(isOut).map((c) => c.slug));
 const hiddenPaths = unreleased.flatMap((c) => c.sitePaths || []);
 
 const exists = (p) => stat(p).then(() => true, () => false);
 const posix = (p) => p.split(sep).join('/');
 const isHidden = (rel) => hiddenPaths.some((h) => rel === h || rel.startsWith(h + '/'));
+// fonts/local/ holds license-restricted fonts that must never be published.
+const isRestricted = (p) => /[\\/]fonts[\\/]local([\\/]|$)/.test(p);
 
 await rm(out, { recursive: true, force: true });
 await mkdir(out, { recursive: true });
@@ -44,7 +56,7 @@ for (const name of SITE) {
   if (name === 'challenges' || name === 'challenges.json') continue; // handled below
   await cp(src, join(out, name), {
     recursive: true,
-    filter: (p) => !isHidden(posix(relative(root, p))) && !p.endsWith('.DS_Store'),
+    filter: (p) => !isHidden(posix(relative(root, p))) && !p.endsWith('.DS_Store') && !isRestricted(p),
   });
 }
 
@@ -53,9 +65,8 @@ for (const slug of await readdir(join(root, 'challenges'))) {
   const src = join(root, 'challenges', slug);
   if (!(await stat(src)).isDirectory()) continue;
   const dest = join(out, 'challenges', slug);
-  if (released.has(slug) || KEEP.includes(slug)) {
-    // fonts/local/ holds license-restricted fonts that must never be published.
-    await cp(src, dest, { recursive: true, filter: (p) => !p.endsWith('.DS_Store') && !/[\\/]fonts[\\/]local([\\/]|$)/.test(p) });
+  if (insider || released.has(slug) || KEEP.includes(slug)) {
+    await cp(src, dest, { recursive: true, filter: (p) => !p.endsWith('.DS_Store') && !isRestricted(p) });
   } else if (await exists(join(src, 'thumb.png'))) {
     await mkdir(dest, { recursive: true });
     await cp(join(src, 'thumb.png'), join(dest, 'thumb.png'));
@@ -64,7 +75,7 @@ for (const slug of await readdir(join(root, 'challenges'))) {
 
 // Public challenge list: unreleased entries keep only what the card needs.
 const publicList = list.map((c) =>
-  c.released === true ? c : { number: c.number, slug: c.slug, title: c.title, comingSoon: true });
+  isOut(c) ? c : { number: c.number, slug: c.slug, title: c.title, comingSoon: true });
 await writeFile(join(out, 'challenges.json'), JSON.stringify(publicList, null, 2) + '\n');
 
 // Drop <script> tags that load hidden site files (e.g. assets/sticky.js).
@@ -89,5 +100,5 @@ if (hiddenPaths.length) {
   }
 }
 
-console.log(`Built _site/: ${released.size} released, ${unreleased.length} coming soon` +
+console.log(insider ? `Built insider/dist/: all ${released.size} challenges in full.` : `Built _site/: ${released.size} released, ${unreleased.length} coming soon` +
   (unreleased.length ? ` (${unreleased.map((c) => String(c.number).padStart(2, '0')).join(', ')})` : '') + '.');
