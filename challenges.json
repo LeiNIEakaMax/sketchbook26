@@ -56,5 +56,95 @@
     "stack": "p5",
     "status": "planned",
     "description": "Design one quadrant of a bandana, pick the motifs and the background, and watch it mirror into the full square."
+  },
+  {
+    "number": 7,
+    "slug": "07-3d-print-metal-fence",
+    "title": "3D print metal fence",
+    "released": false,
+    "stack": "p5",
+    "status": "planned",
+    "description": "A metal fence pattern designed for 3D printing."
+  },
+  {
+    "number": 8,
+    "slug": "08-custom-cursor-collection",
+    "title": "Custom cursor collection",
+    "released": false,
+    "stack": "p5",
+    "status": "planned",
+    "description": "A collection of custom cursors to try out."
+  },
+  {
+    "number": 9,
+    "slug": "09-mac-desktop",
+    "title": "Mac desktop",
+    "released": false,
+    "stack": "p5",
+    "status": "planned",
+    "description": "A Mac desktop in the browser."
+  },
+  {
+    "number": 10,
+    "slug": "10-browser-in-a-browser",
+    "title": "Browser in a browser",
+    "released": false,
+    "stack": "p5",
+    "status": "planned",
+    "description": "A browser inside a browser inside a browser."
+  },
+  {
+    "number": 11,
+    "slug": "11-run-data-visualization",
+    "title": "Run data visualization",
+    "released": false,
+    "stack": "p5",
+    "status": "planned",
+    "description": "A visualization of running data."
+  },
+  {
+    "number": 12,
+    "slug": "12-photo-grid",
+    "title": "Photo grid",
+    "released": false,
+    "stack": "p5",
+    "status": "planned",
+    "description": "A grid of photos."
+  },
+  {
+    "number": 13,
+    "slug": "13-cool-background",
+    "title": "Cool background",
+    "released": false,
+    "stack": "p5",
+    "status": "planned",
+    "description": "A cool background."
+  },
+  {
+    "number": 14,
+    "slug": "14-winter-layering-guide",
+    "title": "Winter layering guide",
+    "released": false,
+    "stack": "p5",
+    "status": "planned",
+    "description": "A guide to layering clothes for winter."
+  },
+  {
+    "number": 15,
+    "slug": "15-world-atlas-of-curry",
+    "title": "The world atlas of curry",
+    "released": false,
+    "stack": "p5",
+    "status": "planned",
+    "description": "An atlas of curries from around the world."
+  },
+  {
+    "number": 16,
+    "slug": "16-a-place-to-wander",
+    "title": "A place to wander",
+    "released": false,
+    "stack": "p5",
+    "status": "planned",
+    "description": "A place to wander."
   }
 ]
