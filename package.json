@@ -5,6 +5,7 @@
   "scripts": {
     "new": "node scripts/new.mjs",
     "serve": "node scripts/serve.mjs",
-    "build": "node scripts/build-public.mjs"
+    "build": "node scripts/build-public.mjs",
+    "build:14": "npm --prefix apps/14-winter-layering-guide install && npm --prefix apps/14-winter-layering-guide run build"
   }
 }

@@ -1,0 +1,837 @@
+{
+  "types": [
+    {
+      "id": "t-compression-long-sleeve",
+      "name": "compression long sleeve",
+      "zone": "upper"
+    },
+    {
+      "id": "t-insulated-jacket",
+      "name": "insulated jacket",
+      "zone": "upper"
+    },
+    {
+      "id": "t-joggers",
+      "name": "joggers",
+      "zone": "legs"
+    },
+    {
+      "id": "t-leggings",
+      "name": "leggings",
+      "zone": "legs"
+    },
+    {
+      "id": "t-beanie",
+      "name": "beanie",
+      "zone": "head"
+    },
+    {
+      "id": "t-gloves",
+      "name": "gloves",
+      "zone": "hands"
+    },
+    {
+      "id": "t-neck-warmer",
+      "name": "neck warmer",
+      "zone": "neck"
+    },
+    {
+      "id": "t-thin-gtx-jacket",
+      "name": "thin gtx jacket",
+      "zone": "upper"
+    },
+    {
+      "id": "t-long-sleeve",
+      "name": "long sleeve",
+      "zone": "upper"
+    },
+    {
+      "id": "t-short-sleeve",
+      "name": "short sleeve",
+      "zone": "upper"
+    },
+    {
+      "id": "t-thin-jacket",
+      "name": "thin jacket",
+      "zone": "upper"
+    },
+    {
+      "id": "t-cap",
+      "name": "cap",
+      "zone": "head"
+    },
+    {
+      "id": "t-thin-vest",
+      "name": "thin vest",
+      "zone": "upper"
+    },
+    {
+      "id": "t-shorts",
+      "name": "shorts",
+      "zone": "legs"
+    },
+    {
+      "id": "t-insulated-vest",
+      "name": "insulated vest",
+      "zone": "upper"
+    },
+    {
+      "id": "t-thick-joggers",
+      "name": "thick joggers",
+      "zone": "legs"
+    },
+    {
+      "id": "t-hoodie",
+      "name": "hoodie",
+      "zone": "upper"
+    },
+    {
+      "id": "t-shell",
+      "name": "shell",
+      "zone": "upper"
+    },
+    {
+      "id": "t-2nd-gloves",
+      "name": "2nd gloves",
+      "zone": "hands"
+    }
+  ],
+  "gear": [
+    {
+      "id": "g-compression-long-sleeve",
+      "name": "Compression long sleeve",
+      "typeId": "t-compression-long-sleeve"
+    },
+    {
+      "id": "g-insulated-jacket",
+      "name": "Insulated jacket",
+      "typeId": "t-insulated-jacket"
+    },
+    {
+      "id": "g-joggers",
+      "name": "Joggers",
+      "typeId": "t-joggers"
+    },
+    {
+      "id": "g-leggings",
+      "name": "Leggings",
+      "typeId": "t-leggings"
+    },
+    {
+      "id": "g-beanie",
+      "name": "Beanie",
+      "typeId": "t-beanie"
+    },
+    {
+      "id": "g-gloves",
+      "name": "Gloves",
+      "typeId": "t-gloves"
+    },
+    {
+      "id": "g-neck-warmer",
+      "name": "Neck warmer",
+      "typeId": "t-neck-warmer"
+    },
+    {
+      "id": "g-thin-gtx-jacket",
+      "name": "Thin gtx jacket",
+      "typeId": "t-thin-gtx-jacket"
+    },
+    {
+      "id": "g-long-sleeve",
+      "name": "Long sleeve",
+      "typeId": "t-long-sleeve"
+    },
+    {
+      "id": "g-short-sleeve",
+      "name": "Short sleeve",
+      "typeId": "t-short-sleeve"
+    },
+    {
+      "id": "g-thin-jacket",
+      "name": "Thin jacket",
+      "typeId": "t-thin-jacket"
+    },
+    {
+      "id": "g-cap",
+      "name": "Cap",
+      "typeId": "t-cap"
+    },
+    {
+      "id": "g-thin-vest",
+      "name": "Thin vest",
+      "typeId": "t-thin-vest"
+    },
+    {
+      "id": "g-shorts",
+      "name": "Shorts",
+      "typeId": "t-shorts"
+    },
+    {
+      "id": "g-insulated-vest",
+      "name": "Insulated vest",
+      "typeId": "t-insulated-vest"
+    },
+    {
+      "id": "g-thick-joggers",
+      "name": "Thick joggers",
+      "typeId": "t-thick-joggers"
+    },
+    {
+      "id": "g-hoodie",
+      "name": "Hoodie",
+      "typeId": "t-hoodie"
+    },
+    {
+      "id": "g-shell",
+      "name": "Shell",
+      "typeId": "t-shell"
+    },
+    {
+      "id": "g-2nd-gloves",
+      "name": "2nd gloves",
+      "typeId": "t-2nd-gloves"
+    }
+  ],
+  "runs": [
+    {
+      "id": "r-2025-03-08-nda-trail",
+      "name": "ünda trail",
+      "start": "2025-03-08T12:00",
+      "effort": "trail",
+      "weather": {
+        "temp": -4,
+        "feels": -9,
+        "conditions": [
+          "sunny"
+        ],
+        "isDay": true,
+        "edited": []
+      },
+      "gear": [
+        "g-compression-long-sleeve",
+        "g-insulated-jacket",
+        "g-joggers",
+        "g-leggings",
+        "g-beanie",
+        "g-gloves"
+      ],
+      "ratings": {
+        "upper": 3,
+        "legs": 4
+      },
+      "note": "",
+      "status": "done"
+    },
+    {
+      "id": "r-2025-01-20-chipotle-challenge",
+      "name": "chipotle challenge",
+      "start": "2025-01-20T12:00",
+      "effort": "easy",
+      "weather": {
+        "temp": -12,
+        "feels": -25,
+        "conditions": [
+          "clear"
+        ],
+        "isDay": true,
+        "edited": []
+      },
+      "gear": [
+        "g-compression-long-sleeve",
+        "g-insulated-jacket",
+        "g-shell",
+        "g-joggers",
+        "g-leggings",
+        "g-2nd-gloves",
+        "g-beanie",
+        "g-gloves",
+        "g-neck-warmer"
+      ],
+      "ratings": {
+        "upper": 4,
+        "legs": 3
+      },
+      "note": "take off outer gloves midway, maybe upper is too much",
+      "status": "done"
+    },
+    {
+      "id": "r-2025-01-14-chipotle-2",
+      "name": "chipotle 2",
+      "start": "2025-01-14T12:00",
+      "effort": "tempo",
+      "weather": {
+        "temp": -2,
+        "feels": -19,
+        "conditions": [
+          "snow"
+        ],
+        "isDay": true,
+        "edited": []
+      },
+      "gear": [
+        "g-compression-long-sleeve",
+        "g-insulated-jacket",
+        "g-joggers",
+        "g-leggings",
+        "g-beanie",
+        "g-gloves"
+      ],
+      "ratings": {
+        "upper": 3,
+        "legs": 3
+      },
+      "note": "",
+      "status": "done"
+    },
+    {
+      "id": "r-2025-01-13-chipotle-1",
+      "name": "Chipotle 1",
+      "start": "2025-01-13T12:00",
+      "effort": "tempo",
+      "weather": {
+        "temp": 0,
+        "feels": -7,
+        "conditions": [
+          "cloudy"
+        ],
+        "isDay": true,
+        "edited": []
+      },
+      "gear": [
+        "g-compression-long-sleeve",
+        "g-insulated-jacket",
+        "g-joggers",
+        "g-leggings",
+        "g-beanie",
+        "g-gloves"
+      ],
+      "ratings": {
+        "upper": 5,
+        "legs": 5
+      },
+      "note": "",
+      "status": "done"
+    },
+    {
+      "id": "r-2025-01-04-solo-tempo",
+      "name": "solo tempo",
+      "start": "2025-01-04T12:00",
+      "effort": "tempo",
+      "weather": {
+        "temp": -2,
+        "feels": -12,
+        "conditions": [
+          "sunny"
+        ],
+        "isDay": true,
+        "edited": []
+      },
+      "gear": [
+        "g-hoodie",
+        "g-short-sleeve",
+        "g-thick-joggers",
+        "g-beanie",
+        "g-gloves"
+      ],
+      "ratings": {
+        "upper": 4,
+        "legs": 3
+      },
+      "note": "hoodie works, but not wind proof",
+      "status": "done"
+    },
+    {
+      "id": "r-2024-03-23-cold-solo-half",
+      "name": "cold solo half",
+      "start": "2024-03-23T12:00",
+      "effort": "easy",
+      "weather": {
+        "temp": -4,
+        "feels": -9,
+        "conditions": [
+          "sunny"
+        ],
+        "isDay": true,
+        "edited": []
+      },
+      "gear": [
+        "g-compression-long-sleeve",
+        "g-insulated-jacket",
+        "g-thick-joggers",
+        "g-beanie",
+        "g-gloves"
+      ],
+      "ratings": {
+        "upper": 3,
+        "legs": 3
+      },
+      "note": "",
+      "status": "done"
+    },
+    {
+      "id": "r-2024-03-03-ciele-sunday-sola-bday",
+      "name": "Ciele Sunday sola bday",
+      "start": "2024-03-03T12:00",
+      "effort": "LSD",
+      "weather": {
+        "temp": 4,
+        "feels": 0,
+        "conditions": [
+          "cloudy"
+        ],
+        "isDay": true,
+        "edited": []
+      },
+      "gear": [
+        "g-long-sleeve",
+        "g-thin-jacket",
+        "g-joggers",
+        "g-cap",
+        "g-gloves"
+      ],
+      "ratings": {
+        "upper": 3,
+        "legs": 3
+      },
+      "note": "",
+      "status": "done"
+    },
+    {
+      "id": "r-2024-03-02-gt-tempo-solo",
+      "name": "gt tempo solo",
+      "start": "2024-03-02T12:00",
+      "effort": "tempo",
+      "weather": {
+        "temp": 4,
+        "feels": 2,
+        "conditions": [
+          "rain"
+        ],
+        "isDay": true,
+        "edited": []
+      },
+      "gear": [
+        "g-short-sleeve",
+        "g-thin-jacket",
+        "g-shorts",
+        "g-cap",
+        "g-gloves"
+      ],
+      "ratings": {
+        "upper": 3,
+        "legs": 3
+      },
+      "note": "",
+      "status": "done"
+    },
+    {
+      "id": "r-2024-02-28-run-to-sola-after-work",
+      "name": "run to sola after work",
+      "start": "2024-02-28T12:00",
+      "effort": "tempo",
+      "weather": {
+        "temp": -1,
+        "feels": -10,
+        "conditions": [
+          "windy"
+        ],
+        "isDay": true,
+        "edited": []
+      },
+      "gear": [
+        "g-insulated-vest",
+        "g-long-sleeve",
+        "g-thin-jacket",
+        "g-shorts",
+        "g-cap",
+        "g-gloves"
+      ],
+      "ratings": {
+        "upper": 3,
+        "legs": 1
+      },
+      "note": "",
+      "status": "done"
+    },
+    {
+      "id": "r-2024-02-25-ciele-sunday-w06",
+      "name": "Ciele Sunday w06",
+      "start": "2024-02-25T12:00",
+      "effort": "LSD",
+      "weather": {
+        "temp": -3,
+        "feels": -9,
+        "conditions": [
+          "sunny",
+          "windy"
+        ],
+        "isDay": true,
+        "edited": []
+      },
+      "gear": [
+        "g-compression-long-sleeve",
+        "g-insulated-jacket",
+        "g-joggers",
+        "g-leggings",
+        "g-cap",
+        "g-gloves"
+      ],
+      "ratings": {
+        "upper": 3,
+        "legs": 3
+      },
+      "note": "",
+      "status": "done"
+    },
+    {
+      "id": "r-2024-02-24-gt-tempo",
+      "name": "gt tempo",
+      "start": "2024-02-24T12:00",
+      "effort": "tempo",
+      "weather": {
+        "temp": -10,
+        "feels": -18,
+        "conditions": [
+          "clear",
+          "sunny"
+        ],
+        "isDay": true,
+        "edited": []
+      },
+      "gear": [
+        "g-compression-long-sleeve",
+        "g-insulated-jacket",
+        "g-joggers",
+        "g-leggings",
+        "g-beanie",
+        "g-gloves"
+      ],
+      "ratings": {
+        "upper": 3,
+        "legs": 3
+      },
+      "note": "",
+      "status": "done"
+    },
+    {
+      "id": "r-2024-02-23-grid-art-run",
+      "name": "grid art run",
+      "start": "2024-02-23T12:00",
+      "effort": "easy",
+      "weather": {
+        "temp": 2,
+        "feels": 0,
+        "conditions": [
+          "clear"
+        ],
+        "isDay": true,
+        "edited": []
+      },
+      "gear": [
+        "g-short-sleeve",
+        "g-thin-jacket",
+        "g-joggers",
+        "g-gloves"
+      ],
+      "ratings": {
+        "upper": 2,
+        "legs": 3
+      },
+      "note": "",
+      "status": "done"
+    },
+    {
+      "id": "r-2024-02-18-ciele-sunday-w05",
+      "name": "Ciele Sunday w05",
+      "start": "2024-02-18T12:00",
+      "effort": "easy",
+      "weather": {
+        "temp": -5,
+        "feels": -9,
+        "conditions": [
+          "clear",
+          "windy"
+        ],
+        "isDay": true,
+        "edited": []
+      },
+      "gear": [
+        "g-compression-long-sleeve",
+        "g-insulated-jacket",
+        "g-joggers",
+        "g-leggings",
+        "g-cap",
+        "g-gloves"
+      ],
+      "ratings": {
+        "upper": 3,
+        "legs": 3
+      },
+      "note": "",
+      "status": "done"
+    },
+    {
+      "id": "r-2024-02-09-skidadler",
+      "name": "skidadler",
+      "start": "2024-02-09T12:00",
+      "effort": "easy",
+      "weather": {
+        "temp": 12,
+        "feels": 12,
+        "conditions": [
+          "clear"
+        ],
+        "isDay": true,
+        "edited": []
+      },
+      "gear": [
+        "g-short-sleeve",
+        "g-thin-jacket",
+        "g-shorts",
+        "g-cap"
+      ],
+      "ratings": {
+        "upper": 4,
+        "legs": 3
+      },
+      "note": "So nice",
+      "status": "done"
+    },
+    {
+      "id": "r-2024-02-07-gt-hill",
+      "name": "GT Hill",
+      "start": "2024-02-07T12:00",
+      "effort": "hill",
+      "weather": {
+        "temp": 2,
+        "feels": 0,
+        "conditions": [
+          "clear"
+        ],
+        "isDay": true,
+        "edited": []
+      },
+      "gear": [
+        "g-short-sleeve",
+        "g-thin-jacket",
+        "g-shorts",
+        "g-cap",
+        "g-gloves"
+      ],
+      "ratings": {
+        "upper": 3,
+        "legs": 3
+      },
+      "note": "",
+      "status": "done"
+    },
+    {
+      "id": "r-2024-02-03-gt-tempo",
+      "name": "GT tempo",
+      "start": "2024-02-03T12:00",
+      "effort": "tempo",
+      "weather": {
+        "temp": -2,
+        "feels": -2,
+        "conditions": [
+          "clear"
+        ],
+        "isDay": true,
+        "edited": []
+      },
+      "gear": [
+        "g-short-sleeve",
+        "g-thin-jacket",
+        "g-thin-vest",
+        "g-joggers",
+        "g-cap",
+        "g-gloves"
+      ],
+      "ratings": {
+        "upper": 3,
+        "legs": 3
+      },
+      "note": "",
+      "status": "done"
+    },
+    {
+      "id": "r-2024-01-30-twisty-tuesday",
+      "name": "Twisty Tuesday",
+      "start": "2024-01-30T12:00",
+      "effort": "easy",
+      "weather": {
+        "temp": 2,
+        "feels": -1,
+        "conditions": [
+          "clear"
+        ],
+        "isDay": true,
+        "edited": []
+      },
+      "gear": [
+        "g-short-sleeve",
+        "g-thin-jacket",
+        "g-joggers",
+        "g-cap",
+        "g-gloves"
+      ],
+      "ratings": {
+        "upper": 2,
+        "legs": 3
+      },
+      "note": "Could’ve added a thin vest. Little windy along the lake",
+      "status": "done"
+    },
+    {
+      "id": "r-2024-01-21-ciele-sunday-w01",
+      "name": "Ciele Sunday w01",
+      "start": "2024-01-21T12:00",
+      "effort": "LSD",
+      "weather": {
+        "temp": -16,
+        "feels": -11,
+        "conditions": [
+          "sunny"
+        ],
+        "isDay": true,
+        "edited": []
+      },
+      "gear": [
+        "g-compression-long-sleeve",
+        "g-insulated-jacket",
+        "g-joggers",
+        "g-leggings",
+        "g-beanie",
+        "g-gloves",
+        "g-neck-warmer"
+      ],
+      "ratings": {
+        "upper": 3,
+        "legs": 3
+      },
+      "note": "",
+      "status": "done"
+    },
+    {
+      "id": "r-2024-01-20-jolly-2-jolly",
+      "name": "Jolly 2 jolly",
+      "start": "2024-01-20T12:00",
+      "effort": "easy",
+      "weather": {
+        "temp": -15,
+        "feels": -21,
+        "conditions": [
+          "snow"
+        ],
+        "isDay": true,
+        "edited": []
+      },
+      "gear": [
+        "g-compression-long-sleeve",
+        "g-insulated-jacket",
+        "g-joggers",
+        "g-leggings",
+        "g-beanie",
+        "g-gloves",
+        "g-neck-warmer"
+      ],
+      "ratings": {
+        "upper": 3,
+        "legs": 3
+      },
+      "note": "Fingers frozen at some points",
+      "status": "done"
+    },
+    {
+      "id": "r-2024-01-19-tempo",
+      "name": "Tempo",
+      "start": "2024-01-19T12:00",
+      "effort": "tempo",
+      "weather": {
+        "temp": -11,
+        "feels": -19,
+        "conditions": [
+          "clear"
+        ],
+        "isDay": true,
+        "edited": []
+      },
+      "gear": [
+        "g-compression-long-sleeve",
+        "g-insulated-jacket",
+        "g-joggers",
+        "g-leggings",
+        "g-beanie",
+        "g-gloves",
+        "g-neck-warmer"
+      ],
+      "ratings": {
+        "upper": 3,
+        "legs": 3
+      },
+      "note": "",
+      "status": "done"
+    },
+    {
+      "id": "r-2024-01-19-easy",
+      "name": "Easy",
+      "start": "2024-01-19T12:00",
+      "effort": "easy",
+      "weather": {
+        "temp": -5,
+        "feels": -9,
+        "conditions": [
+          "clear"
+        ],
+        "isDay": true,
+        "edited": []
+      },
+      "gear": [
+        "g-insulated-jacket",
+        "g-long-sleeve",
+        "g-joggers",
+        "g-leggings",
+        "g-beanie",
+        "g-gloves",
+        "g-neck-warmer"
+      ],
+      "ratings": {
+        "upper": 3,
+        "legs": 3
+      },
+      "note": "",
+      "status": "done"
+    },
+    {
+      "id": "r-2024-01-14-lsd",
+      "name": "LSD",
+      "start": "2024-01-14T12:00",
+      "effort": "LSD",
+      "weather": {
+        "temp": -7,
+        "feels": -15,
+        "conditions": [
+          "sunny",
+          "windy"
+        ],
+        "isDay": true,
+        "edited": []
+      },
+      "gear": [
+        "g-compression-long-sleeve",
+        "g-thin-gtx-jacket",
+        "g-joggers",
+        "g-beanie",
+        "g-gloves",
+        "g-neck-warmer"
+      ],
+      "ratings": {
+        "upper": 3,
+        "legs": 1
+      },
+      "note": "",
+      "status": "done"
+    }
+  ]
+}
