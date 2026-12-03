@@ -56,5 +56,14 @@
     "stack": "p5",
     "status": "planned",
     "description": "Design one quadrant of a bandana, pick the motifs and the background, and watch it mirror into the full square."
+  },
+  {
+    "number": 14,
+    "slug": "14-winter-layering-guide",
+    "title": "Winter layering guide",
+    "released": false,
+    "stack": "React + shadcn/ui (Vite)",
+    "date": "2026-12-03",
+    "description": "Log what you wear on winter runs, rate how warm each part of you felt, and get an outfit for today's weather from your past runs."
   }
 ]
