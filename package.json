@@ -1,9 +1,12 @@
 {
-  "name": "cc2026",
+  "name": "sketchbook26",
   "private": true,
   "type": "module",
   "scripts": {
     "new": "node scripts/new.mjs",
-    "serve": "node scripts/serve.mjs"
+    "serve": "node scripts/serve.mjs",
+    "build": "node scripts/build-public.mjs",
+    "build:insider": "node scripts/build-public.mjs --insider",
+    "deploy:insider": "node scripts/deploy-insider.mjs"
   }
 }
