@@ -146,5 +146,14 @@
     "stack": "p5",
     "status": "planned",
     "description": "A place to wander."
+  },
+  {
+    "number": 17,
+    "slug": "17-project-llm",
+    "title": "Project LLM",
+    "released": false,
+    "stack": "p5",
+    "status": "planned",
+    "description": "A sketch built around a large language model."
   }
 ]
