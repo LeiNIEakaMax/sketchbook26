@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#1a1a1a">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Meditation">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <title>Meditation timer · sketchbook26</title>
+  <link rel="apple-touch-icon" href="thumb.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <main id="setup">
+    <header>
+      <a class="back" href="../../">← sketchbook26</a>
+      <h1>Meditation timer</h1>
+      <p id="summary"></p>
+    </header>
+
+    <section aria-labelledby="marksTitle">
+      <h2 id="marksTitle">Minute marks</h2>
+      <ol id="marks"></ol>
+      <button class="btn wide" id="addMark">Add a mark</button>
+    </section>
+
+    <section aria-labelledby="bellTitle">
+      <h2 id="bellTitle">Bell</h2>
+      <div class="seg" id="bell" role="group" aria-labelledby="bellTitle">
+        <button data-value="bowl">Bowl</button>
+        <button data-value="chime">Chime</button>
+        <button data-value="low">Low</button>
+      </div>
+      <label class="slider"><span>Bell volume</span><input type="range" id="bellVolume" min="5" max="100" step="5"></label>
+    </section>
+
+    <section aria-labelledby="bgTitle">
+      <h2 id="bgTitle">Background sound</h2>
+      <div class="seg" id="background" role="group" aria-labelledby="bgTitle">
+        <button data-value="none">None</button>
+        <button data-value="ocean">Ocean</button>
+        <button data-value="forest">Forest</button>
+        <button data-value="water">Water</button>
+      </div>
+      <label class="slider" id="bgVolumeRow"><span>Background volume</span><input type="range" id="backgroundVolume" min="5" max="100" step="5"></label>
+    </section>
+
+    <section class="row">
+      <span id="awakeLabel">Keep the screen on</span>
+      <button class="switch" id="awake" role="switch" aria-labelledby="awakeLabel"><i></i></button>
+    </section>
+  </main>
+
+  <footer id="startBar">
+    <p id="notice" role="status"></p>
+    <button class="btn active wide" id="start">Start sitting</button>
+  </footer>
+
+  <div id="sit" hidden>
+    <ol id="ticks" aria-hidden="true"></ol>
+    <div id="line"><span id="clock" role="timer"></span></div>
+    <div id="controls">
+      <button class="btn" id="pause">Pause</button>
+      <button class="btn" id="finish">End sit</button>
+    </div>
+  </div>
+
+  <audio id="player" preload="auto"></audio>
+  <audio id="preview"></audio>
+</body>
+</html>
