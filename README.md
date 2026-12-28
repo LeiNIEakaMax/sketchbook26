@@ -68,3 +68,10 @@ One-time setup (already done once, kept here for reference):
 3. **Settings → Pages** → **Custom domain**: `sketchbook26.leitothemax.com`, then tick **Enforce HTTPS** once the certificate is ready.
 
 The `CNAME` file in the repo root holds the same domain. All links on the site are relative, so the subdomain root just works.
+
+## Challenge 19: Curb Check
+
+A phone app that says whether a one-way Communauto FLEX trip can end at a Toronto curb. It installs to the Home Screen and its sign check works offline. No build step.
+
+- `rules.js` holds the verdict rules, `when.js` the dates and hours, and `corrections.js` the curb rules missing from the map data. `npm test` covers them.
+- `data/` is generated from [abedinio/parkfree-to](https://github.com/abedinio/parkfree-to) (MIT): clone it, then run `node scripts/build-curb-data.mjs <folder>`. After a rebuild, change `DATA` in `sw.js` so phones fetch the new files.
