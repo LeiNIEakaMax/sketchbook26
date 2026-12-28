@@ -50,10 +50,14 @@ export function pickCurb(point, curbs, reach = 30) {
   return best && best.curb;
 }
 
+// A point on the curb's street line, away from its ends.
+export function middle({ line }) {
+  const at = Math.floor(line.length / 4) * 2;
+  const [ax, ay, bx, by] = line.slice(at - 2, at + 2);
+  return [(ax + bx) / 2, (ay + by) / 2];
+}
+
 // The curb across the street from this one.
 export function oppositeCurb(curb, curbs) {
-  const mid = Math.floor(curb.line.length / 4) * 2;
-  const a = curb.line.slice(Math.max(0, mid - 2), mid + 2);
-  const middle = [(a[0] + a[a.length - 2]) / 2, (a[1] + a[a.length - 1]) / 2];
-  return pickCurb(middle, curbs.filter((c) => c.street === curb.street && c.side !== curb.side), 40);
+  return pickCurb(middle(curb), curbs.filter((c) => c.street === curb.street && c.side !== curb.side), 40);
 }

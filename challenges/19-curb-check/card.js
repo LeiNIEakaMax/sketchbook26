@@ -22,6 +22,11 @@ function facts({ stay }, now) {
   return `<dl class="facts">${rows.map(([a, b]) => `<div><dt>${a}</dt><dd>${esc(b)}</dd></div>`).join('')}</dl>`;
 }
 
+const reason = (w) => {
+  const more = [w.source, w.detail].filter(Boolean).join(': ');
+  return `<li class="${w.verdict}">${more ? `<details><summary>${esc(w.text)} <span class="more"></span></summary><small>${esc(more)}</small></details>` : esc(w.text)}</li>`;
+};
+
 export function verdictHead(result) {
   return `<div class="verdict ${result.verdict}"><strong>${TITLE[result.verdict]}</strong><p>${esc(result.why[0].text)}</p></div>`;
 }
@@ -34,7 +39,7 @@ export function verdictBody(result, now) {
     ${facts(result, now)}
     ${result.risk.length ? `<h3>What it could cost you</h3><ul>${list(result.risk)}</ul>` : ''}
     <h3>Why</h3>
-    <ul class="why">${result.why.map((w) => `<li class="${w.verdict}">${esc(w.text)}${w.source || w.detail ? `<small>${esc([w.source, w.detail].filter(Boolean).join(': '))}</small>` : ''}</li>`).join('')}</ul>
+    <ul class="why">${result.why.map(reason).join('')}</ul>
     ${result.toTest.length ? `<div class="test"><h3>Still to test</h3><ul>${list(result.toTest)}</ul></div>` : ''}
     <h3>What this can’t tell you</h3>
     <ul class="notes">${list(result.notes)}</ul>

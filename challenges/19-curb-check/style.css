@@ -129,3 +129,29 @@ svg { fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round
 .you { width: 20px; height: 20px; border-radius: 50%; background: var(--link); border: 3px solid #fff; box-shadow: 0 0 0 1px rgb(0 0 0 / 0.25); }
 .found { width: 16px; height: 16px; background: #000; border: 3px solid #fff; border-radius: 50%; box-shadow: 0 0 0 1px rgb(0 0 0 / 0.25); }
 @media (prefers-reduced-motion: reduce) { *, *::after { transition: none !important; animation: none !important; } }
+
+/* Close button, reasons that open, and the driver's own record */
+#closeCurb { position: absolute; z-index: 2; top: 14px; right: 14px; width: 44px; height: 44px; display: grid; place-items: center; background: #fff; color: #000; border-radius: 50%; box-shadow: 0 1px 6px rgb(0 0 0 / 0.3); }
+#closeCurb svg { width: 24px; }
+#sheetBody.picked .verdict strong { padding-right: 46px; }
+.why summary { list-style: none; cursor: pointer; }
+.why summary::-webkit-details-marker { display: none; }
+.why .more { color: var(--link); font-weight: 600; white-space: nowrap; }
+.why .more::before { content: 'View more'; }
+.why details[open] .more::before { content: 'View less'; }
+.why details small { margin-top: 6px; }
+.record { margin-top: 22px; }
+.record h3 { font-size: 19px; line-height: 1.25; font-weight: 800; }
+.record p { margin-top: 6px; }
+.record > label { display: block; margin-top: 14px; font-weight: 700; }
+.record textarea { display: block; width: 100%; margin-top: 6px; padding: 12px 12px 9px; border: 0; border-radius: 10px; background: var(--wash); font: inherit; resize: vertical; }
+.record textarea::placeholder { color: var(--quiet); opacity: 1; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+label.pill { display: flex; align-items: center; cursor: pointer; position: relative; }
+label.pill:focus-within { outline: 3px solid var(--link); outline-offset: 2px; }
+.link { min-height: 44px; padding-top: 3px; color: var(--link); font-weight: 600; }
+.photo { display: block; width: 100%; max-height: 52dvh; margin-top: 14px; object-fit: contain; background: var(--wash); border-radius: 12px; }
+.hint { margin-top: 14px; color: var(--quiet); }
+#sheetBar { position: absolute; z-index: 1; inset: 0 0 auto; min-height: 72px; padding: 24px 74px 14px var(--side); border-radius: 20px 20px 0 0; font-size: 21px; line-height: 1.25; font-weight: 800; background: var(--caution); color: #000; }
+#sheetBar.stop { background: var(--stop); color: #fff; }
+#sheetBar.safe { background: var(--safe); color: #fff; }

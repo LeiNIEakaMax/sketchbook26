@@ -1,12 +1,13 @@
 // Can a one-way FLEX trip end here? Two checks with the same kind of answer:
 //   checkSigns(signs, ctx)  what the driver reads on the pole
 //   checkCurb(rules, ctx)   what the City's by-law data says about a curb
-// and combine() to put them together. Pure functions, no DOM: see tests/.
+// combine() puts them together, and withSpot() adds what the driver saved for a curb.
+// Pure functions, no DOM: see tests/.
 //
 // The car sits idle after a trip ends and any ticket goes to the last driver, so a
 // ban counts at every hour of the week, not just now.
 //
-// ctx: { now: Date, inZone: bool, scarborough: bool }
+// ctx: { now: Date, zone: 'in' | 'out' | 'unknown', scarborough: bool }
 //   scarborough = the area east of Victoria Park Ave where the City lifts the
 //   3-hour rule and posted limits of an hour or more for FLEX cars.
 import { addDays, hoursToWindows, inSeason, onDate, stay } from './when.js';
@@ -17,6 +18,8 @@ const worse = (a, b) => (WORST.indexOf(a) >= WORST.indexOf(b) ? a : b);
 
 const GUIDE = 'Communauto FLEX parking guide';
 const CITY = 'City of Toronto, free-floating car-share program';
+const FLEX_MAP = 'Communauto FLEX Zone map';
+const OUTSIDE = 'This is outside the FLEX Zone. A FLEX trip can only end inside it.';
 
 export const RISK = {
   tow: 'No Stopping and No Standing cars get towed. Expect a fine of up to $300 and about $600 for the tow.',
@@ -63,13 +66,15 @@ function asRule(sign) {
 //           minutes (timeLimit), half: 'first' | 'second' (altSide: when this side is banned) }]
 export function checkSigns(signs, ctx) {
   if (!signs.length) return null;
-  const { now, inZone, scarborough } = ctx;
+  const { now, zone, scarborough } = ctx;
   const covering = signs.filter((s) => s.covers !== 'no' && s.type !== 'none');
   const has = (type) => covering.some((s) => s.type === type);
   const permit = has('permit');
   const why = [], toTest = [];
   let verdict = SAFE;
   const say = (v, text, source) => { verdict = worse(verdict, v); why.push({ verdict: v, text, source }); };
+
+  if (zone === 'out') say(STOP, OUTSIDE, FLEX_MAP);
 
   // 1. Bans. Nothing on the pole can undo these.
   if (has('noStopping')) say(STOP, 'A No Stopping sign covers this spot. It rules out ending a trip at any hour, even next to a permit sign.', GUIDE);
@@ -112,7 +117,7 @@ export function checkSigns(signs, ctx) {
 
   // 4. Things only the driver can confirm.
   if (verdict !== STOP && covering.some((s) => s.covers !== 'yes')) say(CAUTION, 'Check the arrows: does every sign you picked cover your spot?', 'Arrow check');
-  if (verdict !== STOP && !inZone) say(CAUTION, 'Check the Communauto app: are you inside the FLEX Zone? Then switch it on below.', 'FLEX Zone');
+  if (verdict !== STOP && zone !== 'in') say(CAUTION, 'Check the Communauto app: are you inside the FLEX Zone? Then switch it on below.', FLEX_MAP);
 
   const bySeverity = why.sort((a, b) => WORST.indexOf(b.verdict) - WORST.indexOf(a.verdict));
   const notes = ['You’re the check here: this is only as good as the signs you picked. Look at the poles in front of and behind the car.'];
@@ -157,7 +162,7 @@ export function rushHourGap(rules) {
 }
 
 export function checkCurb(input, ctx) {
-  const { now, scarborough } = ctx;
+  const { now, zone, scarborough } = ctx;
   // A seasonal rule counts if it starts within the next three days.
   const rules = input
     .map((r) => (r.c === 'UNKNOWN' && unreadCode(r) ? { ...r, c: unreadCode(r), unread: true } : r))
@@ -171,6 +176,7 @@ export function checkCurb(input, ctx) {
   const of = (...codes) => rules.filter((r) => codes.includes(r.c));
   const permit = of('PERMIT', 'PERMIT_POSSIBLE')[0];
 
+  if (zone === 'out') { say(STOP, OUTSIDE); why[0].source = FLEX_MAP; }
   for (const c of ['NO_STOPPING', 'NO_STANDING']) for (const r of of(c)) say(STOP, BAN[c], r);
   for (const r of of('NO_PARKING')) {
     const alternates = r.w && (r.w.dom || r.w.m);
@@ -199,12 +205,14 @@ export function checkCurb(input, ctx) {
   if (permit) notes.push('Permit streets and hours are estimates, partly from past tickets. The sign decides.');
   if (paid) notes.push('Paid parking is from the City’s March 2026 by-law.');
   notes.push('The map can’t see construction, film shoots, snow bans or missing signs.', ...SPOT_NOTES);
+  const tow = of('NO_STOPPING', 'NO_STANDING').length > 0 || rushHourGap(rules);
   return {
     verdict, source: 'map', why: why.sort((a, b) => WORST.indexOf(b.verdict) - WORST.indexOf(a.verdict)), notes,
     toTest: [TO_TEST.map, ...(!rules.length && !scarborough ? [TO_TEST.unsigned] : [])],
-    risk: risks(verdict, of('NO_STOPPING', 'NO_STANDING').length > 0 || rushHourGap(rules)),
+    risk: risks(verdict, tow),
     stay: stay(rules, now, { noDefault: scarborough }),
-    ban: verdict === STOP ? why[0] : null,
+    ban: verdict === STOP ? why[0] : null, tow, outside: zone === 'out',
+    wrongSideToday: of('NO_PARKING').some((r) => r.w && (r.w.dom || r.w.m) && onDate(r, now)),
   };
 }
 
@@ -219,3 +227,24 @@ export function combine(signs, curb) {
   };
 }
 const lowerFirst = (s) => (/^No (Stopping|Standing|Parking)/.test(s) ? s : s[0].toLowerCase() + s.slice(1));
+
+// What the driver saved for this curb. Two things can turn it green: signs they picked
+// that add up to Safe, or having ended a trip here before without a ticket. Everything is
+// worked out again for today, so an alternate-side switch still counts.
+export function withSpot(spot, curb, ctx) {
+  if (!spot) return curb;
+  if (spot.signs && spot.signs.length) {
+    const signs = checkSigns(spot.signs, ctx);
+    if (signs.verdict === SAFE && spot.overrule && curb.ban) {
+      return { ...signs, why: [...signs.why, { verdict: CAUTION, text: `The City’s data disagrees, but you looked again and the sign isn’t there: ${lowerFirst(curb.ban.text)}`, source: curb.ban.source, detail: curb.ban.detail }] };
+    }
+    return combine(signs, curb);
+  }
+  if (!spot.parkedOn || curb.outside) return curb;
+  if (curb.tow || curb.wrongSideToday) {
+    const text = curb.tow ? 'You parked here before without a ticket, but that isn’t enough where cars get towed. Check the sign to clear it.'
+      : 'You parked here before without a ticket, but alternate-side parking bans this side today.';
+    return { ...curb, why: [...curb.why, { verdict: CAUTION, text }] };
+  }
+  return { ...curb, verdict: SAFE, risk: [RISK.idle], toTest: [], why: [{ verdict: SAFE, text: 'You ended a trip here before and got no ticket.', source: 'Your record' }, ...curb.why] };
+}

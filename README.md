@@ -75,3 +75,5 @@ A phone app that says whether a one-way Communauto FLEX trip can end at a Toront
 
 - `rules.js` holds the verdict rules, `when.js` the dates and hours, and `corrections.js` the curb rules missing from the map data. `npm test` covers them.
 - `data/` is generated from [abedinio/parkfree-to](https://github.com/abedinio/parkfree-to) (MIT): clone it, then run `node scripts/build-curb-data.mjs <folder>`. After a rebuild, change `DATA` in `sw.js` so phones fetch the new files.
+- `flex-zone.json` is a copy of Communauto's Toronto FLEX Zone boundary. Refresh it with `node scripts/update-flex-zone.mjs` when the zone changes.
+- `spots.js` keeps the driver's own signs, notes and sign photos in the browser's IndexedDB. Nothing is uploaded.
