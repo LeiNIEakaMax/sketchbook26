@@ -40,17 +40,18 @@ async function startMap() {
     maxBounds: [[-79.75, 43.5], [-79.0, 43.92]], attributionControl: false,
   });
   map.touchZoomRotate.disableRotation();
-  map.addControl(new maplibregl.AttributionControl({ compact: true, customAttribution: '© OpenFreeMap, © OpenMapTiles, © OpenStreetMap contributors (ODbL)' }), 'bottom-left');
+  map.addControl(new maplibregl.AttributionControl({ compact: true }), 'bottom-left');
   map.on('load', () => {
     const offset = (n) => ['interpolate', ['exponential', 2], ['zoom'], 15, ['*', ['get', 'dir'], 2.5], 19, ['*', ['get', 'dir'], n]];
+    const labels = map.getStyle().layers.find((l) => l.type === 'symbol')?.id; // street names stay on top
     map.addSource('curbs', { type: 'geojson', data: collection([]) });
     map.addSource('picked', { type: 'geojson', data: collection([]) });
     map.addLayer({ id: 'curb-stop', type: 'line', source: 'curbs', minzoom: CURB_ZOOM, filter: ['==', ['get', 'v'], 'stop'],
-      paint: { 'line-color': '#c8102e', 'line-width': ['interpolate', ['linear'], ['zoom'], 15, 2, 19, 7], 'line-offset': offset(16) } });
+      paint: { 'line-color': '#c8102e', 'line-width': ['interpolate', ['linear'], ['zoom'], 15, 2, 19, 7], 'line-offset': offset(16) } }, labels);
     map.addLayer({ id: 'curb-caution', type: 'line', source: 'curbs', minzoom: CURB_ZOOM, filter: ['==', ['get', 'v'], 'caution'],
-      paint: { 'line-color': '#d99a00', 'line-width': ['interpolate', ['linear'], ['zoom'], 15, 2, 19, 7], 'line-offset': offset(16), 'line-dasharray': [2, 1] } });
+      paint: { 'line-color': '#d99a00', 'line-width': ['interpolate', ['linear'], ['zoom'], 15, 2, 19, 7], 'line-offset': offset(16), 'line-dasharray': [2, 1] } }, labels);
     map.addLayer({ id: 'picked', type: 'line', source: 'picked', layout: { 'line-cap': 'round' },
-      paint: { 'line-color': '#000', 'line-width': ['interpolate', ['linear'], ['zoom'], 15, 6, 19, 14], 'line-offset': offset(16) } });
+      paint: { 'line-color': '#000', 'line-width': ['interpolate', ['linear'], ['zoom'], 15, 6, 19, 14], 'line-offset': offset(16) } }, labels);
     map.on('moveend', loadCurbs);
     loadCurbs();
   });
@@ -121,7 +122,7 @@ function goTo(at, kind) {
   el.className = kind;
   markers = { [kind]: new maplibregl.Marker({ element: el }).setLngLat(at).addTo(map) };
   select(null);
-  map.jumpTo({ center: at, zoom: 18, padding: { top: 80, bottom: $('sheet').offsetHeight, left: 0, right: 0 } });
+  map.jumpTo({ center: at, zoom: 17.5, padding: { top: 80, bottom: $('sheet').offsetHeight, left: 0, right: 0 } });
 }
 
 // ---------------------------------------------------------------- map sheet
