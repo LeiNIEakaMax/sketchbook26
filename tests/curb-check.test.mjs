@@ -2,13 +2,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { checkCurb, checkSigns, combine, rushHourGap } from '../challenges/19-curb-check/rules.js';
+import { checkCurb, checkSigns, combine, rushHourGap, withSpot } from '../challenges/19-curb-check/rules.js';
 import { active, hoursToWindows, isHoliday, stay } from '../challenges/19-curb-check/when.js';
-import { oppositeCurb, pickCurb, readTile, tileX, tileY } from '../challenges/19-curb-check/curbs.js';
+import { middle, oppositeCurb, pickCurb, readTile, tileX, tileY } from '../challenges/19-curb-check/curbs.js';
+import { zoneAt } from '../challenges/19-curb-check/zone.js';
 
 const TUE = new Date(2026, 5, 9, 11, 0); // Tuesday, June 9
 const sign = (type, more = {}) => ({ type, covers: 'yes', hours: null, ...more });
-const ctx = (more = {}) => ({ now: TUE, inZone: true, scarborough: false, ...more });
+const ctx = (more = {}) => ({ now: TUE, zone: 'in', scarborough: false, ...more });
 const verdict = (signs, more) => checkSigns(signs, ctx(more)).verdict;
 const WEEKDAYS = 31;
 
@@ -90,7 +91,7 @@ test('alternate-side season is Mar 31 to Nov 30', () => {
 
 test('arrows and the FLEX Zone have to be confirmed for Safe', () => {
   assert.equal(verdict([sign('permit', { covers: 'unsure' })]), 'caution');
-  assert.equal(verdict([sign('permit')], { inZone: false }), 'caution');
+  assert.equal(verdict([sign('permit')], { zone: 'unknown' }), 'caution');
   assert.equal(verdict([sign('noStopping', { covers: 'unsure' })]), 'stop');
   assert.equal(verdict([sign('permit'), sign('noStopping', { covers: 'no' })]), 'safe');
   assert.equal(verdict([sign('noStopping', { covers: 'no' })]), 'caution');
@@ -184,4 +185,47 @@ test('Henry Lane Terrace: Do Not End on both sides', async () => {
 
 test('a tap far from any street picks nothing', async () => {
   assert.equal(pickCurb([-79.32703, 43.6], await curbsAt([-79.32703, 43.66384])), null);
+});
+
+test('FLEX Zone: outside it is always Do Not End', async () => {
+  const { polygons } = JSON.parse(await readFile(new URL('../challenges/19-curb-check/flex-zone.json', import.meta.url)));
+  assert.equal(zoneAt([-79.32703, 43.66384], polygons), 'in');
+  assert.equal(zoneAt([-79.28, 43.6935], polygons), 'in', 'south-west Scarborough');
+  assert.equal(zoneAt([-79.3832, 43.6532], polygons), 'out', 'City Hall');
+  assert.equal(zoneAt([-79.4637, 43.6465], polygons), 'out', 'High Park');
+  assert.equal(zoneAt(polygons[0][0][0], polygons), 'edge');
+  const hole = polygons[0][1]; // a small block inside the zone that isn't part of it
+  assert.notEqual(zoneAt([(hole[0][0] + hole[1][0] + hole[2][0]) / 3, (hole[0][1] + hole[1][1] + hole[2][1]) / 3], polygons), 'in');
+  assert.equal(verdict([sign('permit')], { zone: 'out' }), 'stop');
+  assert.equal(checkCurb([], ctx({ zone: 'out' })).verdict, 'stop');
+});
+
+test('green needs a reason: signs that add up to Safe, or parked here without a ticket', () => {
+  const permitCurb = checkCurb([{ c: 'PERMIT', s: 'Permit', w: {} }], ctx());
+  const bannedCurb = checkCurb([{ c: 'NO_STOPPING', s: 'No Stopping', w: { w: [[31, 960, 1080]] } }], ctx());
+  const v = (spot, curb, more) => withSpot(spot, curb, ctx(more)).verdict;
+  assert.equal(v(null, permitCurb), 'caution');
+  assert.equal(v({ notes: 'Nice street' }, permitCurb), 'caution', 'notes or a photo prove nothing');
+  assert.equal(v({ parkedOn: '2026-12-01' }, permitCurb), 'safe');
+  assert.equal(v({ signs: [sign('permit')] }, permitCurb), 'safe');
+  assert.equal(v({ signs: [sign('permit', { covers: 'unsure' })], parkedOn: '2026-12-01' }, permitCurb), 'caution');
+  assert.equal(v({ parkedOn: '2026-12-01' }, bannedCurb), 'stop', 'tow zones need the sign check');
+  assert.equal(v({ signs: [sign('permit')] }, bannedCurb), 'caution');
+  assert.equal(v({ signs: [sign('permit')], overrule: true }, bannedCurb), 'safe');
+  assert.equal(v({ signs: [sign('noStopping')], overrule: true }, bannedCurb), 'stop');
+  assert.equal(v({ parkedOn: '2026-12-01' }, checkCurb([], ctx({ zone: 'out' })), { zone: 'out' }), 'stop');
+});
+
+test('a saved green spot is worked out again for today', () => {
+  const alternates = { signs: [sign('permit'), sign('altSide', { half: 'first' })] };
+  const on = (d) => ({ now: new Date(2026, 5, d, 12) });
+  assert.equal(withSpot(alternates, checkCurb([], ctx(on(20))), ctx(on(20))).verdict, 'safe');
+  assert.equal(withSpot(alternates, checkCurb([], ctx(on(9))), ctx(on(9))).verdict, 'stop');
+  const rule = { c: 'NO_PARKING', w: { dom: [1, 15] } };
+  assert.equal(withSpot({ parkedOn: '2026-05-20' }, checkCurb([rule], ctx(on(20))), ctx(on(20))).verdict, 'safe');
+  assert.equal(withSpot({ parkedOn: '2026-05-20' }, checkCurb([rule], ctx(on(9))), ctx(on(9))).verdict, 'stop');
+});
+
+test('a curb is found again from the middle of its own line', async () => {
+  for (const curb of (await curbsAt([-79.32703, 43.66384])).slice(0, 400)) assert.equal(pickCurb(middle(curb), [curb], 5), curb);
 });

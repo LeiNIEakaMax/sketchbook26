@@ -3,7 +3,7 @@
 // index and the libraries are kept once used; bump DATA when any of those change.
 const APP = 'curb-check-app';
 const DATA = 'curb-check-data-2026-12-06';
-const SHELL = ['./', 'app.js', 'card.js', 'corrections.js', 'curbs.js', 'rules.js', 'search.js', 'signs.js', 'when.js', 'style.css',
+const SHELL = ['./', 'app.js', 'card.js', 'corrections.js', 'curbs.js', 'rules.js', 'search.js', 'signs.js', 'spots.js', 'when.js', 'zone.js', 'flex-zone.json', 'style.css',
   'manifest.webmanifest', 'icons/icon-192.png', 'parkfree-to-LICENSE.txt'];
 const KEEP = ['vendor/maplibre-gl.mjs', 'vendor/maplibre-gl-worker.mjs', 'vendor/maplibre-gl.css', 'fonts/overpass.woff2', 'data/meta.json'];
 
@@ -29,7 +29,7 @@ self.addEventListener('fetch', (e) => {
 
 async function cacheFirst(request) {
   const cache = await caches.open(DATA);
-  const hit = await cache.match(request);
+  const hit = await cache.match(request, { ignoreSearch: true }); // the map asks for its worker with ?v=
   if (hit) return hit;
   const response = await fetch(request);
   if (response.ok) await cache.put(request, response.clone());

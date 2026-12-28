@@ -38,7 +38,11 @@
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 3.500L3.5 10.600l7.2 2.7 2.7 7.200z"/></svg>
         Near me
       </button>
-      <div id="sheetBody" aria-live="polite"></div>
+      <div id="sheetBar" aria-hidden="true" hidden></div>
+      <button type="button" id="closeCurb" aria-label="Close and go back to the map" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 5.5l13 13M18.5 5.5l-13 13"/></svg>
+      </button>
+      <div id="sheetBody"></div>
     </section>
   </main>
 
@@ -52,6 +56,7 @@
     <div class="page">
       <h1>Check the sign</h1>
       <p class="lede" id="signPlace"></p>
+      <div id="signPhoto"></div>
       <h2 id="trayTitle">Tap every sign on the pole</h2>
       <div id="tray" role="group" aria-labelledby="trayTitle"></div>
       <div id="pole"></div>
@@ -77,7 +82,8 @@
         <li>Permit hours are estimates: 12:01 to 7 a.m., plus hours with many “no permit” tickets in 2024 and 2025. The City doesn’t publish the street list in a form a computer can read.</li>
         <li>Paid parking comes from By-law 253-2026 (March 2026) and leaves out Schedule III meters.</li>
         <li>By-laws don’t show construction, film shoots, knocked-down signs or snow-route bans. Distances to hydrants (3 m), intersections (9 m) and driveways (60 cm) are for you to judge.</li>
-        <li>The app doesn’t know the FLEX Zone boundary. Check it in the Communauto app.</li>
+        <li>The FLEX Zone on the map is a saved copy of Communauto’s boundary. <span id="zoneDate"></span> If their app shows something else, trust their app.</li>
+        <li>Green curbs are ones you marked safe yourself. Signs can change after you check them.</li>
       </ul>
       <h2>Rules it follows</h2>
       <ul>
@@ -89,8 +95,9 @@
       <p>Contains information licensed under the <a href="https://www.toronto.ca/city-government/data-research-maps/open-data/open-data-licence/">Open Government Licence - Toronto</a>.</p>
       <p>Basemap © <a href="https://openfreemap.org">OpenFreeMap</a>, © <a href="https://openmaptiles.org">OpenMapTiles</a>, © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors (ODbL).</p>
       <p>Curb data and time rules from <a href="https://github.com/abedinio/parkfree-to">abedinio/parkfree-to</a>, used under the <a href="parkfree-to-LICENSE.txt">MIT licence</a>. <span id="built"></span></p>
+      <p>FLEX Zone boundary from Communauto.</p>
       <p>Map drawn with <a href="vendor/maplibre-LICENSE.txt">MapLibre GL JS</a>. Type is <a href="fonts/overpass-LICENSE.txt">Overpass</a>, drawn from North American road signs.</p>
-      <p>Your location and searches stay on your phone. The basemap is loaded from OpenFreeMap.</p>
+      <p>Your location, searches, notes and photos stay on your phone. Clearing the browser’s data deletes them. The basemap is loaded from OpenFreeMap.</p>
     </div>
   </dialog>
 </body>

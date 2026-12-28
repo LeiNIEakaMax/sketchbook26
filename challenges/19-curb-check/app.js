@@ -1,6 +1,8 @@
 import * as maplibregl from './vendor/maplibre-gl.mjs';
-import { checkCurb, checkSigns, combine, SIGN_TYPES } from './rules.js';
-import { oppositeCurb, pickCurb, readTile, tilesFor } from './curbs.js';
+import { checkCurb, checkSigns, combine, SAFE, SIGN_TYPES, withSpot } from './rules.js';
+import { middle, oppositeCurb, pickCurb, readTile, tilesFor } from './curbs.js';
+import { outside, zoneAt } from './zone.js';
+import { newSpot, openSpots, saveSpot, shrinkPhoto, spotFor } from './spots.js';
 import { esc, TITLE, verdictBody, verdictHead } from './card.js';
 import { face } from './signs.js';
 import { search } from './search.js';
@@ -13,12 +15,35 @@ const state = {
   time: null, // null = now
   curb: null,
   signs: [],
-  inZone: false,
+  inZone: false, // the driver's answer, used where the boundary can't decide
   scarborough: false,
 };
 const now = () => state.time || new Date();
-const ctx = () => ({ now: now(), inZone: state.inZone, scarborough: state.scarborough });
-const curbResult = () => state.curb && checkCurb(state.curb.rules, ctx());
+let flexZone = null;
+const zoneOf = (curb) => (curb && flexZone ? (curb.zone ??= zoneAt(middle(curb), flexZone.polygons)) : 'edge');
+function ctx(curb = state.curb) {
+  const zone = zoneOf(curb);
+  return { now: now(), zone: zone !== 'edge' ? zone : state.inZone ? 'in' : 'unknown', scarborough: state.scarborough && inScarborough(curb) };
+}
+const inScarborough = (curb) => !curb || middle(curb)[0] > -79.297; // could be east of Victoria Park Ave
+// Every other curb uses the answers saved with it; the picked one uses what's on screen.
+function resultFor(curb) {
+  const spot = spotFor(curb), c = ctx(curb);
+  if (spot?.signs) { if (c.zone === 'unknown' && spot.inZone) c.zone = 'in'; c.scarborough = !!spot.scarborough; }
+  return withSpot(spot, checkCurb(curb.rules, c), c);
+}
+function edited() {
+  const spot = spotFor(state.curb);
+  if (!spot?.signs) return state.signs.length > 0;
+  return JSON.stringify([state.signs, state.inZone, state.scarborough]) !== JSON.stringify([spot.signs, !!spot.inZone, !!spot.scarborough]);
+}
+function currentResult() {
+  const c = ctx(), signs = checkSigns(state.signs, c);
+  if (!state.curb) return signs;
+  const curb = checkCurb(state.curb.rules, c);
+  if (!edited()) return withSpot(spotFor(state.curb), curb, c);
+  return signs ? combine(signs, curb) : curb;
+}
 const placeName = (c) => `${c.street}, ${c.compass} side`;
 
 // ---------------------------------------------------------------- map
@@ -44,12 +69,19 @@ async function startMap() {
   map.on('load', () => {
     const offset = (n) => ['interpolate', ['exponential', 2], ['zoom'], 15, ['*', ['get', 'dir'], 2.5], 19, ['*', ['get', 'dir'], n]];
     const labels = map.getStyle().layers.find((l) => l.type === 'symbol')?.id; // street names stay on top
+    if (flexZone) {
+      map.addSource('outside', { type: 'geojson', data: outside(flexZone.polygons) });
+      map.addLayer({ id: 'outside', type: 'fill', source: 'outside', paint: { 'fill-color': '#5b626b', 'fill-opacity': 0.45 } }, labels);
+      map.addLayer({ id: 'boundary', type: 'line', source: 'outside', paint: { 'line-color': '#000', 'line-width': 2.5 } }, labels);
+    }
     map.addSource('curbs', { type: 'geojson', data: collection([]) });
     map.addSource('picked', { type: 'geojson', data: collection([]) });
     map.addLayer({ id: 'curb-stop', type: 'line', source: 'curbs', minzoom: CURB_ZOOM, filter: ['==', ['get', 'v'], 'stop'],
       paint: { 'line-color': '#c8102e', 'line-width': ['interpolate', ['linear'], ['zoom'], 15, 2, 19, 7], 'line-offset': offset(16) } }, labels);
     map.addLayer({ id: 'curb-caution', type: 'line', source: 'curbs', minzoom: CURB_ZOOM, filter: ['==', ['get', 'v'], 'caution'],
       paint: { 'line-color': '#d99a00', 'line-width': ['interpolate', ['linear'], ['zoom'], 15, 2, 19, 7], 'line-offset': offset(16), 'line-dasharray': [2, 1] } }, labels);
+    map.addLayer({ id: 'curb-safe', type: 'line', source: 'curbs', minzoom: CURB_ZOOM, filter: ['==', ['get', 'v'], 'safe'],
+      paint: { 'line-color': '#00703c', 'line-width': ['interpolate', ['linear'], ['zoom'], 15, 4, 19, 11], 'line-offset': offset(16) } }, labels);
     map.addLayer({ id: 'picked', type: 'line', source: 'picked', layout: { 'line-cap': 'round' },
       paint: { 'line-color': '#000', 'line-width': ['interpolate', ['linear'], ['zoom'], 15, 6, 19, 14], 'line-offset': offset(16) } }, labels);
     map.on('moveend', loadCurbs);
@@ -97,14 +129,19 @@ async function loadCurbs() {
 }
 function drawCurbs() {
   if (!map || !map.getSource('curbs')) return;
-  const c = ctx();
-  map.getSource('curbs').setData(collection(curbs.map((curb) => feature(curb, { v: checkCurb(curb.rules, c).verdict }))));
+  map.getSource('curbs').setData(collection(curbs.filter((c) => zoneOf(c) !== 'out').map((c) => feature(c, { v: resultFor(c).verdict }))));
   map.getSource('picked').setData(collection(state.curb ? [feature(state.curb)] : []));
 }
 
 function select(curb) {
-  if ((curb && curb.id) !== (state.curb && state.curb.id)) state.signs = []; // another pole
+  if ((curb && curb.id) !== (state.curb && state.curb.id)) { // another pole
+    const spot = curb && spotFor(curb);
+    state.signs = structuredClone(spot?.signs || []);
+    if (spot?.signs) { state.inZone = !!spot.inZone; state.scarborough = !!spot.scarborough; }
+  }
+  flushNote();
   state.curb = curb;
+  problem = '';
   if (map.getSource('picked')) map.getSource('picked').setData(collection(curb ? [feature(curb)] : []));
   renderSheet();
   $('sheetBody').scrollTop = 0;
@@ -126,33 +163,116 @@ function goTo(at, kind) {
 }
 
 // ---------------------------------------------------------------- map sheet
-let message = '';
+const OUTSIDE = 'You’re outside the FLEX Zone. You can’t end a trip here.';
+let message = '', problem = '';
 function renderSheet() {
-  const body = $('sheetBody'), result = curbResult();
-  body.classList.toggle('picked', !!result);
-  if (result) {
-    const shown = combine(checkSigns(state.signs, ctx()), result);
-    body.innerHTML = `${verdictHead(shown)}
-      <div class="place"><div><b>${esc(placeName(state.curb))}</b><span>${esc(between(state.curb))}</span></div>
+  const body = $('sheetBody'), curb = state.curb;
+  body.classList.toggle('picked', !!curb);
+  $('closeCurb').hidden = !curb;
+  if (!curb) $('sheetBar').hidden = true;
+  if (curb) {
+    const open = [...body.querySelectorAll('.why details')].map((d) => d.open && d.textContent);
+    const result = currentResult();
+    body.innerHTML = `${verdictHead(result)}
+      <div class="place"><div><b>${esc(placeName(curb))}</b><span>${esc(between(curb))}</span></div>
         <button type="button" class="pill" data-do="flip">Other side</button></div>
       <button type="button" class="big" data-do="signs">${state.signs.length ? 'Change the signs' : 'Check the sign'}</button>
-      ${verdictBody(shown, now())}`;
+      ${recordHtml(curb)}
+      ${verdictBody(result, now())}`;
+    $('sheetBar').className = result.verdict;
+    $('sheetBar').textContent = TITLE[result.verdict];
+    for (const d of body.querySelectorAll('.why details')) d.open = open.includes(d.textContent);
   } else {
     const close = map && map.getZoom() >= CURB_ZOOM;
-    const [head, text] = state.dataFailed && close && !curbs.length
+    const [head, text] = message === OUTSIDE ? ['Outside the FLEX Zone', 'You can’t end a trip here. The dark line on the map is the edge of the zone.']
+      : state.dataFailed && close && !curbs.length
       ? ['No curb data here right now', 'You may be offline. The sign check still works.']
-      : close ? ['Tap your side of the street', 'GPS can put you on the wrong side, so you pick the curb.']
+      : close ? ['Tap your side of the street', '']
         : ['Where’s the car?', 'Use Near me or search, then tap your side of the street.'];
-    body.innerHTML = `<h2>${head}</h2><p>${text}</p>${message ? `<p class="alert">${esc(message)}</p>` : ''}
+    body.innerHTML = `<h2>${head}</h2>${text ? `<p>${text}</p>` : ''}${message && message !== OUTSIDE ? `<p class="alert">${esc(message)}</p>` : ''}
       <button type="button" class="big" data-do="signs">Check the sign</button>`;
   }
   document.documentElement.style.setProperty('--sheet', `${$('sheet').offsetHeight}px`);
 }
+
+// ---------------------------------------------------------------- the driver's record of a spot
+const day = (iso) => new Date(`${iso}T12:00`).toLocaleDateString('en-CA', { month: 'short', day: 'numeric', year: 'numeric' });
+const today = () => localInput(new Date()).slice(0, 10);
+const photoUrls = new WeakMap();
+function photoUrl(blob) {
+  if (!photoUrls.has(blob)) photoUrls.set(blob, URL.createObjectURL(blob));
+  return photoUrls.get(blob);
+}
+const photoButton = (label) => `<label class="pill">${label}<input class="sr" type="file" accept="image/*" data-photo></label>`;
+const problemHtml = () => (problem ? `<p class="alert" role="alert">${esc(problem)}</p>` : '');
+
+function recordHtml(curb) {
+  const spot = spotFor(curb);
+  return `<div class="record">
+    <h3>Your record</h3>
+    ${problemHtml()}
+    ${spot?.signs ? `<p>${currentResult().verdict === SAFE && !edited() ? 'Marked safe: you checked the signs' : 'Signs saved'} on ${day(spot.signsOn)}.</p>` : ''}
+    ${spot?.parkedOn ? `<p>Parked here before, no ticket. Added ${day(spot.parkedOn)}.</p>` : ''}
+    <div class="row">
+      <button type="button" class="pill" data-do="parked">${spot?.parkedOn ? 'Undo “parked here”' : 'I parked here, no ticket'}</button>
+      ${photoButton(spot?.photo ? 'New photo' : 'Photo of the sign')}
+    </div>
+    ${spot?.photo ? `<img class="photo" src="${photoUrl(spot.photo)}" alt="Your photo of the sign"><button type="button" class="link" data-do="dropPhoto">Delete photo</button>` : ''}
+    <label for="notes">Notes</label>
+    <textarea id="notes" rows="2" placeholder="Only saved on this phone">${esc(spot?.notes || '')}</textarea>
+    ${spot?.signs ? '<button type="button" class="link" data-do="dropSigns">Forget the saved signs</button>' : ''}
+  </div>`;
+}
+
+async function updateSpot(changes, curb = state.curb) {
+  problem = '';
+  try { await saveSpot({ ...(spotFor(curb) || newSpot(curb)), ...changes }); } catch {
+    problem = 'Couldn’t save on this phone. Private browsing or full storage can block it.';
+    return false;
+  }
+  drawCurbs();
+  return true;
+}
+async function takePhoto(input) {
+  const [file] = input.files, curb = state.curb;
+  if (!file || !curb) return;
+  let ok = false;
+  try { ok = await updateSpot({ photo: await shrinkPhoto(file) }, curb); } catch { problem = 'That photo couldn’t be read. Try another one.'; }
+  if (state.curb !== curb) return;
+  renderSheet();
+  if (!$('signView').hidden) renderSigns();
+  else if (ok) openSigns(); // read the signs off the photo
+}
+for (const id of ['sheetBody', 'signView']) $(id).addEventListener('change', (e) => { if (e.target.matches('[data-photo]')) takePhoto(e.target); });
+
+// Notes save as you type.
+let noteTimer, pendingNote = null;
+function flushNote() {
+  clearTimeout(noteTimer);
+  if (!pendingNote) return;
+  const { curb, notes } = pendingNote;
+  pendingNote = null;
+  return updateSpot({ notes }, curb).then((ok) => { if (!ok && curb === state.curb) renderSheet(); });
+}
+$('sheetBody').addEventListener('input', (e) => {
+  if (e.target.id !== 'notes') return;
+  pendingNote = { curb: state.curb, notes: e.target.value.trim() };
+  clearTimeout(noteTimer);
+  noteTimer = setTimeout(flushNote, 400);
+});
+addEventListener('pagehide', flushNote);
+
+$('closeCurb').addEventListener('click', () => select(null));
+// Once the verdict scrolls away, a slim bar keeps it in view beside the close button.
+$('sheetBody').addEventListener('scroll', () => { $('sheetBar').hidden = !state.curb || $('sheetBody').scrollTop < 60; });
 const between = (c) => (c.from && c.to ? (c.from === c.to ? `By ${c.from}` : `${c.from} to ${c.to}`) : c.from || c.to ? `By ${c.from || c.to}` : '');
 
-$('sheetBody').addEventListener('click', (e) => {
+$('sheetBody').addEventListener('click', async (e) => {
   const action = e.target.closest('[data-do]')?.dataset.do;
   if (action === 'signs') openSigns();
+  if (action === 'parked') { await flushNote(); await updateSpot({ parkedOn: spotFor(state.curb)?.parkedOn ? null : today() }); renderSheet(); }
+  if (action === 'dropPhoto') { await updateSpot({ photo: null }); renderSheet(); }
+  if (action === 'dropSigns') { if (await updateSpot({ signs: null, signsOn: null, overrule: false })) state.signs = []; renderSheet(); }
   if (action === 'flip') {
     const other = oppositeCurb(state.curb, curbs);
     if (other) select(other);
@@ -172,6 +292,7 @@ $('near').addEventListener('click', () => {
       const at = [coords.longitude, coords.latitude];
       if (at[0] < -79.65 || at[0] > -79.1 || at[1] < 43.57 || at[1] > 43.87) { done('You’re outside Toronto. This app only covers the city.'); return; }
       if (coords.accuracy > 40) message = `Your location is only good to about ${Math.round(coords.accuracy)} m. Check the street name.`;
+      if (flexZone && zoneAt(at, flexZone.polygons) === 'out') message = OUTSIDE;
       goTo(at, 'you');
     },
     (err) => done(err.code === 1 ? 'Location is off for this site. Turn it on in your browser settings, or search for the address.' : 'Couldn’t find your location. Search for the address, or go straight to the sign check.'),
@@ -242,31 +363,44 @@ function renderSigns() {
   const focus = document.activeElement?.closest('#signView [data-key], #signView [data-set], #signView [data-toggle], #signView [data-time]');
   const key = focus && Object.entries(focus.dataset).map(([k, v]) => `[data-${k}="${v}"]`).join('');
   $('signPlace').textContent = state.curb ? placeName(state.curb) : 'Works without a location, and offline.';
+  const photo = state.curb && spotFor(state.curb)?.photo;
+  $('signPhoto').innerHTML = !state.curb ? '' : `${photo ? `<img class="photo" src="${photoUrl(photo)}" alt="Your photo of the sign">` : ''}<div class="row">${photoButton(photo ? 'New photo' : 'Photo of the sign')}</div>`;
+  $('trayTitle').textContent = photo ? 'Tap every sign in your photo' : 'Tap every sign on the pole';
   $('tray').innerHTML = Object.entries(SIGN_TYPES).map(([type, t]) =>
     `<button type="button" data-key="${type}" aria-pressed="${state.signs.some((s) => s.type === type)}">${face[type]()}<span>${esc(t.name)}</span></button>`).join('');
   $('pole').innerHTML = state.signs.map(onPole).join('');
   $('clearSigns').hidden = !state.signs.length;
   $('confirm').innerHTML = `<h2>Where and when</h2>
-    ${toggle('inZone', 'I’m inside the FLEX Zone', 'Check the map in the Communauto app')}
-    ${toggle('scarborough', 'I’m in south-west Scarborough', 'Victoria Park Ave to Birchmount Rd, north of the C.N. Railway')}
+    ${zoneOf(state.curb) === 'edge' ? toggle('inZone', 'I’m inside the FLEX Zone', state.curb && flexZone ? 'This street is right on the edge. Check the map in the Communauto app' : 'Check the map in the Communauto app') : ''}
+    ${!inScarborough(state.curb) ? '' : toggle('scarborough', 'I’m in south-west Scarborough', 'Victoria Park Ave to Birchmount Rd, north of the C.N. Railway')}
     <div class="when"><label for="when">Time</label><input id="when" type="datetime-local" value="${localInput(now())}">${state.time ? '<button type="button" id="useNow">Use now</button>' : ''}</div>`;
   renderSignVerdict();
   if (key) $('signView').querySelector(key)?.focus({ preventScroll: true });
 }
 function renderSignVerdict() {
-  const result = combine(checkSigns(state.signs, ctx()), state.signs.length ? curbResult() : null);
-  $('signVerdict').innerHTML = result ? verdictHead(result) + verdictBody(result, now()) : '';
+  const result = state.signs.length ? currentResult() : null;
+  $('signVerdict').innerHTML = result ? verdictHead(result) + saveHtml(result) + verdictBody(result, now()) : '';
   const dock = $('dock');
   dock.hidden = !result;
   if (result) { dock.className = result.verdict; dock.innerHTML = `${TITLE[result.verdict]}<small>See why</small>`; }
+}
+function saveHtml(result) {
+  if (!state.curb) return '<p class="hint">To save this answer, pick the curb on the map first.</p>';
+  if (!edited()) return `<p class="hint">Saved on this phone.</p>`;
+  const fromSigns = checkSigns(state.signs, ctx()).verdict;
+  const label = result.verdict === SAFE ? 'Mark this spot safe' : fromSigns === SAFE ? 'I looked again, mark it safe' : 'Save these signs';
+  return `${problemHtml()}<button type="button" class="big" data-save="${fromSigns === SAFE && result.verdict !== SAFE ? 'overrule' : 'signs'}">${label}</button>`;
 }
 function changed({ time = false } = {}) { renderSigns(); renderSheet(); if (time) drawCurbs(); }
 
 $('signView').addEventListener('click', (e) => {
   const b = e.target.closest('button');
   if (!b) return;
-  const { key, set, value, i, toggle: flip } = b.dataset;
-  if (key) {
+  const { key, set, value, i, toggle: flip, save } = b.dataset;
+  if (save) {
+    updateSpot({ signs: structuredClone(state.signs), signsOn: today(), overrule: save === 'overrule', inZone: state.inZone, scarborough: state.scarborough })
+      .then(() => { renderSignVerdict(); renderSheet(); });
+  } else if (key) {
     const at = state.signs.findIndex((s) => s.type === key);
     if (at >= 0) state.signs.splice(at, 1);
     else if (key === 'none') state.signs = [{ type: 'none', covers: 'yes' }];
@@ -318,7 +452,11 @@ addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('signView').hi
 // ---------------------------------------------------------------- start
 if (history.state?.screen) history.replaceState(null, '');
 renderSheet();
-startMap().catch(() => {
+// The boundary and saved spots come first, so the map draws right the first time.
+Promise.allSettled([
+  fetch('flex-zone.json').then((r) => r.json()).then((z) => { flexZone = z; $('zoneDate').textContent = `Copied ${day(z.fetched)}.`; }),
+  openSpots(),
+]).then(startMap).catch(() => {
   $('sheetBody').innerHTML = `<h2>The map can’t load</h2><p>The sign check works without it.</p><button type="button" class="big" data-do="signs">Check the sign</button>`;
 });
 fetch('data/meta.json').then((r) => r.json()).then((m) => {
@@ -327,7 +465,7 @@ fetch('data/meta.json').then((r) => r.json()).then((m) => {
 // "Now" moves on: refresh every minute and when the app comes back to the front.
 const tick = () => {
   if (state.time || document.hidden) return;
-  if (state.curb) { const top = $('sheetBody').scrollTop; renderSheet(); $('sheetBody').scrollTop = top; }
+  if (state.curb && document.activeElement?.id !== 'notes') { const top = $('sheetBody').scrollTop; renderSheet(); $('sheetBody').scrollTop = top; }
   if (!$('signView').hidden && state.signs.length) renderSignVerdict();
 };
 setInterval(tick, 60000);
