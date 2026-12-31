@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Nature log</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; connect-src 'self' https://api.anthropic.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="description" content="Photograph a plant, learn its name, and fill in your own map of the plant world.">
+<meta name="theme-color" content="#133d29"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Nature log"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest" crossorigin="use-credentials"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="vendor/leaflet.css"><link rel="stylesheet" href="style.css"></head><body>
+<header><b>Nature log</b><button id="gear" aria-label="Settings"><svg viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg></button></header>
+<p id="note" role="status" hidden></p>
+<main>
+<section id="log"></section>
+<section id="islands" hidden></section>
+<section id="places" hidden></section>
+<section id="trees" hidden></section>
+</main>
+<nav aria-label="Sections">
+<a href="#log"><svg viewBox="0 0 24 24"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg>Log</a>
+<a href="#islands"><svg viewBox="0 0 24 24"><circle cx="9" cy="9" r="6"/><circle cx="18" cy="17" r="3.5"/><circle cx="6.5" cy="19" r="2"/></svg>Families</a>
+<label id="add"><input type="file" id="file-new" accept="image/*"><span><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span>Add photo</label>
+<a href="#places"><svg viewBox="0 0 24 24"><path d="M12 21s7-6.5 7-12a7 7 0 0 0-14 0c0 5.5 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/></svg>Places</a>
+<a href="#trees"><svg viewBox="0 0 24 24"><path d="M12 21v-7M12 14a6 6 0 1 0-4-10.500A6 6 0 0 0 12 14z"/></svg>My trees</a>
+</nav>
+<dialog id="sheet"><button id="close" class="round" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div id="body"></div></dialog>
+<script src="vendor/leaflet.js"></script><script src="vendor/leaflet-heat.js"></script><script src="vendor/exifr.js"></script>
+<script src="platform.js"></script><script src="facts.js"></script><script src="app.js"></script>
+</body></html>
