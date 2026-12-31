@@ -58,6 +58,11 @@
     .cad #cad.on { display: block; }
     #cad svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
     #cad .guide { stroke: var(--accent); stroke-width: 0.5; stroke-dasharray: 4 4; stroke-dashoffset: 2; }
+    /* Guides show while the pointer moves, hold for 2s after it stops, then fade slowly down to 10%.
+       Any new movement brings them back at full strength instantly (no transition on the way in). */
+    #cad .guides { transition: none; }
+    #cad.still .guides { opacity: 0.1; transition: opacity 1.6s ease-out; }
+    @media (prefers-reduced-motion: reduce) { #cad.still .guides { transition: none; } }
     #cad .bar { stroke: var(--accent); stroke-width: 2; }
     #cad span { position: absolute; font: 8px/11px var(--mono); color: var(--accent); white-space: nowrap; }
   </style>
@@ -74,8 +79,10 @@
   <div id="cad" aria-hidden="true">
     <svg>
       <g id="cad-x">
-        <line class="guide" id="cad-l" x1="0" y1="0" y2="0"/><line class="guide" id="cad-r" x1="0" y1="0" y2="0"/>
-        <line class="guide" id="cad-u" x1="0" y1="0" x2="0"/><line class="guide" id="cad-d" x1="0" y1="0" x2="0"/>
+        <g class="guides">
+          <line class="guide" id="cad-l" x1="0" y1="0" y2="0"/><line class="guide" id="cad-r" x1="0" y1="0" y2="0"/>
+          <line class="guide" id="cad-u" x1="0" y1="0" x2="0"/><line class="guide" id="cad-d" x1="0" y1="0" x2="0"/>
+        </g>
         <line class="bar" x1="-6" y1="0" x2="-15.5" y2="0"/><line class="bar" x1="6" y1="0" x2="15.5" y2="0"/>
         <line class="bar" x1="0" y1="-6" x2="0" y2="-15.5"/><line class="bar" x1="0" y1="6" x2="0" y2="15.5"/>
       </g>
@@ -121,7 +128,14 @@
     if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
       const cad = document.getElementById('cad');
       const [l, r, u, d, x, lx, ly] = ['cad-l', 'cad-r', 'cad-u', 'cad-d', 'cad-x', 'cad-lx', 'cad-ly'].map((id) => document.getElementById(id));
-      let px = 0, py = 0, queued = false;
+      let px = 0, py = 0, queued = false, idle = 0;
+      // The dashed guides hold for 2s after the last movement, then the .still class fades them to 10% (see CSS).
+      const HOLD = 2000;
+      const wake = () => {
+        cad.classList.remove('still');
+        clearTimeout(idle);
+        idle = setTimeout(() => cad.classList.add('still'), HOLD);
+      };
       const draw = () => {
         queued = false;
         const W = innerWidth, H = innerHeight;
@@ -143,7 +157,7 @@
       document.documentElement.classList.add('cad');
       addEventListener('pointermove', (e) => {
         if (e.pointerType === 'touch') return;
-        px = e.clientX; py = e.clientY; cad.classList.add('on');
+        px = e.clientX; py = e.clientY; cad.classList.add('on'); wake();
         if (!queued) { queued = true; requestAnimationFrame(draw); }
       }, { passive: true });
       document.documentElement.addEventListener('pointerleave', () => cad.classList.remove('on'));
