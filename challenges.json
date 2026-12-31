@@ -65,5 +65,14 @@
     "stack": "html + MapLibre",
     "date": "2026-12-28",
     "description": "Tap your side of a Toronto street and the signs on the pole, and see if a one-way FLEX trip can end there."
+  },
+  {
+    "number": 20,
+    "slug": "20-nature-log",
+    "title": "Nature log",
+    "released": true,
+    "stack": "html + Leaflet + Claude",
+    "date": "2026-12-31",
+    "description": "Photograph a plant, learn its name, and fill in your own map of the plant world."
   }
 ]

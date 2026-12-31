@@ -1,0 +1,12 @@
+// Pictures and places that ship with the page. Plates are public-domain scans from the Biodiversity Heritage Library.
+const PLATES={
+'Fagus sylvatica':[{src:'plates/thome.jpg',by:"Otto Wilhelm Thomé, Flora von Deutschland",labs:[[44,54,'flowering branch','花枝'],[71.5,60.3,'fruiting branch','果枝'],[29,76.3,'male flower','雄花'],[36,88.3,'male flower, cut open','雄花纵剖'],[13,67,'stamen','雄蕊'],[68.3,29.3,'female flower','雌花'],[84.5,24.7,'nut','坚果'],[84.5,65.7,'nut, cut across','坚果横切'],[62,84.8,'kernel','种仁']]}],
+'Euonymus alatus':[{src:'plates/addisonia.jpg',by:'M. E. Eaton, Addisonia plate 84, 1918',url:'https://www.biodiversitylibrary.org/page/4505924'}],
+'Physocarpus opulifolius':[{src:'plates/nbflower.jpg',cap:['In flower','开花'],by:'Harriet Keeler, Our Northern Shrubs',url:'https://www.biodiversitylibrary.org/page/37885134'},{src:'plates/nbfruit.jpg',cap:['In fruit','结果'],by:'Harriet Keeler, Our Northern Shrubs',url:'https://www.biodiversitylibrary.org/page/37885134'}],
+'Solidago canadensis':[{src:'plates/britton.jpg',cap:['Number 36, at the bottom','图36(最下方)'],by:'Britton and Brown, Illustrated Flora, 1913',url:'https://www.biodiversitylibrary.org/page/3514709'}]};
+const PLACES=[
+{n:'David Crombie Park, The Esplanade',at:[43.6487,-79.3665],t:'The park is being rebuilt block by block until 2028. The city says it is keeping the mature trees and adding new groves.',src:'City of Toronto',u:'https://www.toronto.ca/city-government/planning-development/construction-new-facilities/improvements-expansion-redevelopment/david-crombie-park-revitalization-design/'},
+{n:'Corktown Common',at:[43.6547,-79.3532],t:'A study of the park counts 766 planted trees, with 30 tree species and 33 shrub species.',src:'Landscape Performance Series',u:'https://landscapeperformance.org/case-study-briefs/corktown-common'},
+{n:'Tommy Thompson Park',at:[43.6275,-79.3300],t:'Crews are removing black locust, with native planting to follow from 2027. Pets are not allowed in the park.',src:'Tommy Thompson Park',u:'https://tommythompsonpark.ca/'}];
+const MARKS=[['St. Lawrence Market',43.6487,-79.3716],['Distillery District',43.6503,-79.3596],['Corktown Common',43.6547,-79.3532],['Tommy Thompson Park',43.6275,-79.3300],['Union Station',43.6453,-79.3806],['Toronto Islands',43.6205,-79.3785],['Riverdale Park',43.6695,-79.3575]];
+const GROUPZH={'Conifers':'松柏与银杏','Early flowering plants':'早期开花植物','Monocots':'单子叶植物','Buttercups and kin':'毛茛类群','Rose side':'蔷薇类','Daisy side':'菊类'};
